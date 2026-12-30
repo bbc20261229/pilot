@@ -11,7 +11,11 @@ export type TaxType = "taxable" | "exempt" | "withholding";
 export type TransactionType = "sale" | "purchase";
 export type LivestockChangeType = "stocking" | "breeding" | "shipment" | "mortality";
 
-type Table<Row, Insert, Update = Partial<Insert>> = {
+type Table<
+  Row extends Record<string, unknown>,
+  Insert extends Record<string, unknown>,
+  Update extends Record<string, unknown> = Partial<Insert>
+> = {
   Row: Row;
   Insert: Insert;
   Update: Update;
@@ -73,6 +77,8 @@ export interface Database {
           item_name: string;
           partner_id: string | null;
           receipt_image_url: string | null;
+          receipt_url: string | null;
+          notes: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -87,6 +93,8 @@ export interface Database {
           item_name: string;
           partner_id?: string | null;
           receipt_image_url?: string | null;
+          receipt_url?: string | null;
+          notes?: string | null;
           created_at?: string;
           updated_at?: string;
         }
@@ -124,6 +132,7 @@ export interface Database {
           unit: string;
           current_quantity: number;
           quantity_change: number;
+          low_stock_threshold: number;
           reason: string;
           created_at: string;
         },
@@ -135,13 +144,37 @@ export interface Database {
           unit: string;
           current_quantity: number;
           quantity_change: number;
+          low_stock_threshold?: number;
           reason: string;
           created_at?: string;
         }
       >;
     };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Views: { [_ in never]: never };
+    Functions: {
+      record_livestock_movement: {
+        Args: {
+          p_change_date: string;
+          p_species: string;
+          p_change_type: LivestockChangeType;
+          p_head_count: number;
+          p_unit_price: number | null;
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["livestock_inventory"]["Row"];
+      };
+      record_supply_movement: {
+        Args: {
+          p_item_name: string;
+          p_unit: string;
+          p_quantity_change: number;
+          p_low_stock_threshold: number;
+          p_reason: string;
+          p_movement_date: string;
+        };
+        Returns: Database["public"]["Tables"]["supply_inventory"]["Row"];
+      };
+    };
     Enums: {
       business_type: BusinessType;
       tax_type: TaxType;
@@ -149,6 +182,6 @@ export interface Database {
       partner_type: "customer" | "supplier" | "both";
       livestock_change_type: LivestockChangeType;
     };
-    CompositeTypes: Record<string, never>;
+    CompositeTypes: { [_ in never]: never };
   };
 }

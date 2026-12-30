@@ -2,17 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChartNoAxesCombined, House, Settings2 } from "lucide-react";
+import { Boxes, ChartNoAxesCombined, House, LogOut, Settings2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { BusinessType } from "@/types/database";
+import { signOutAction } from "@/app/(auth)/actions";
 
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "홈", href: "/dashboard", icon: House },
-  { label: "장부", href: "/dashboard/transactions", icon: ChartNoAxesCombined },
-  { label: "재고", href: "/dashboard/inventory", icon: Boxes },
+  { label: "장부", href: "/ledger", icon: ChartNoAxesCombined },
+  { label: "재고", href: "/inventory", icon: Boxes },
   { label: "설정", href: "/dashboard/settings", icon: Settings2 }
 ];
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+const businessTypeLabel: Record<BusinessType, string> = {
+  livestock: "축산 농가",
+  freelancer: "프리랜서·1인 기업"
+};
+
+export function DashboardShell({
+  children,
+  businessName,
+  businessType
+}: {
+  children: React.ReactNode;
+  businessName: string;
+  businessType: BusinessType;
+}) {
   const pathname = usePathname();
 
   return (
@@ -40,15 +55,37 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="mt-auto rounded-xl bg-stone-50 p-4">
-          <p className="text-sm font-semibold">내 사업장</p>
-          <p className="mt-1 text-xs text-stone-500">업종 정보를 설정해 주세요</p>
+          <p className="truncate text-sm font-semibold">{businessName}</p>
+          <span className="mt-2 inline-flex rounded-full bg-brand-100 px-2.5 py-1 text-xs font-medium text-brand-700">
+            {businessTypeLabel[businessType]}
+          </span>
+          <form action={signOutAction}>
+            <button className="mt-4 inline-flex items-center gap-2 text-sm text-stone-600 hover:text-red-700">
+              <LogOut size={16} /> 로그아웃
+            </button>
+          </form>
         </div>
       </aside>
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-stone-200 bg-white/95 px-5 backdrop-blur lg:hidden">
           <Link href="/dashboard" className="font-extrabold tracking-wide text-brand-700">PILOT ERP</Link>
-          <span className="text-xs text-stone-500">내 사업장</span>
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="min-w-0 text-right">
+              <p className="max-w-36 truncate text-xs font-semibold">{businessName}</p>
+              <p className="text-[10px] text-brand-700">{businessTypeLabel[businessType]}</p>
+            </div>
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                aria-label="로그아웃"
+                title="로그아웃"
+                className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-red-700"
+              >
+                <LogOut size={18} />
+              </button>
+            </form>
+          </div>
         </header>
         <main className="px-4 pb-24 pt-6 sm:px-7 sm:pt-8 lg:px-10 lg:pb-10">{children}</main>
       </div>
